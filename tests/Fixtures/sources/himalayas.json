@@ -1,0 +1,39 @@
+{
+  "comments": "Ficticio para pruebas",
+  "updatedAt": 1795825581,
+  "offset": 0,
+  "limit": 20,
+  "totalCount": 2,
+  "jobs": [
+    {
+      "title": "Junior Software Developer",
+      "excerpt": "Ficticio",
+      "companyName": "Ejemplo Labs",
+      "employmentType": "Full Time",
+      "minSalary": 70000, "maxSalary": 80000, "salaryPeriod": "annual",
+      "seniority": ["Entry-level"],
+      "currency": "USD",
+      "locationRestrictions": ["United States"],
+      "categories": ["Software-Developer"],
+      "description": "<p>Entry-level role with mentorship.</p>",
+      "pubDate": 1795111150,
+      "applicationLink": "https://himalayas.app/companies/ejemplo-labs/jobs/junior-software-developer?utm_source=api",
+      "guid": "https://himalayas.app/companies/ejemplo-labs/jobs/junior-software-developer"
+    },
+    {
+      "title": "Junior Full-Stack Web Developer",
+      "excerpt": "Ficticio",
+      "companyName": "Otra Ficticia",
+      "employmentType": "Contractor",
+      "minSalary": 6, "maxSalary": 10, "salaryPeriod": "hourly",
+      "seniority": ["Entry-level"],
+      "currency": "USD",
+      "locationRestrictions": [],
+      "categories": ["Full-Stack-Developer"],
+      "description": "<p>$6-$10 USD/hour.</p>",
+      "pubDate": 1795825336,
+      "applicationLink": "https://himalayas.app/companies/otra-ficticia/jobs/junior-full-stack-web-developer?utm_source=api",
+      "guid": "https://himalayas.app/companies/otra-ficticia/jobs/junior-full-stack-web-developer"
+    }
+  ]
+}
