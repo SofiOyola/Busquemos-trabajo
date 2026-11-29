@@ -29,6 +29,12 @@ class RemotiveSource extends HttpSource
         return 'Remotive';
     }
 
+    /** Remotive permite máximo 4 consultas al día: dejamos al menos 6 horas entre una y otra. */
+    public function minHoursBetweenRuns(): int
+    {
+        return 6;
+    }
+
     public function fetch(): iterable
     {
         $cfg = config('busquemos.sources.remotive');

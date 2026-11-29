@@ -12,3 +12,9 @@ Schedule::command('jobs:import')
     ->timezone('America/Bogota')
     ->withoutOverlapping()
     ->onOneServer();
+
+// Después de importar, la IA califica B, C y D de las vacantes nuevas (en cola).
+Schedule::command('jobs:evaluate')
+    ->dailyAt('07:30')
+    ->timezone('America/Bogota')
+    ->withoutOverlapping();

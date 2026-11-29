@@ -6,12 +6,8 @@ use App\Data\VacancyData;
 use App\Models\AgentRun;
 use App\Models\Source;
 use App\Models\Vacancy;
-use App\Models\VacancyEvaluation;
-use App\Services\Scoring\AlertDetector;
-use App\Services\Scoring\CurrencyConverter;
-use App\Services\Scoring\Filters;
-use App\Services\Scoring\ScoreCalculator;
-use App\Services\Scoring\ScoreInput;
+use App\Services\Dedup\Deduplicator;
+use App\Services\Scoring\VacancyScorer;
 use App\Services\Sources\JobSource;
 use App\Services\Support\UrlNormalizer;
 use Carbon\CarbonImmutable;
@@ -19,28 +15,36 @@ use Illuminate\Support\Facades\DB;
 use Throwable;
 
 /**
- * Trae vacantes de una fuente, las normaliza, aplica filtros F1/F2 y calcula
- * los criterios que hace el código (A, E y F). B, C y D quedan pendientes para la IA (semana 2).
+ * Trae vacantes de una fuente, las normaliza, las agrupa si ya llegaron por otra fuente
+ * y calcula filtros y puntaje con VacancyScorer. B, C y D los pone la IA (jobs:evaluate).
  */
 class VacancyImporter
 {
+    /** @var array<string, Source> */
+    private array $sourceCache = [];
+
     public function __construct(
-        private readonly CurrencyConverter $currency,
-        private readonly Filters $filters,
-        private readonly ScoreCalculator $calculator,
-        private readonly AlertDetector $alerts,
+        private readonly VacancyScorer $scorer,
+        private readonly Deduplicator $dedup,
     ) {}
 
     public static function fromConfig(): self
     {
-        return new self(CurrencyConverter::fromConfig(), Filters::fromConfig(), ScoreCalculator::fromConfig(), AlertDetector::fromConfig());
+        return new self(VacancyScorer::fromConfig(), new Deduplicator);
     }
 
-    public function import(JobSource $source, bool $dryRun = false, ?callable $onItem = null): ImportResult
+    public function import(JobSource $source, bool $dryRun = false, ?callable $onItem = null, bool $force = false): ImportResult
     {
         $result = new ImportResult;
         $sourceModel = $this->sourceModel($source);
         $now = CarbonImmutable::now();
+
+        $minHours = method_exists($source, 'minHoursBetweenRuns') ? $source->minHoursBetweenRuns() : 0;
+        if (! $force && $minHours > 0 && $sourceModel->last_success_at?->gt($now->subHours($minHours))) {
+            $result->skipped = "Se consultó hace menos de {$minHours} h (límite de la API).";
+
+            return $result;
+        }
 
         $run = $dryRun ? null : AgentRun::create(['source_id' => $sourceModel->id, 'started_at' => $now, 'status' => 'running']);
         $seenIds = [];
@@ -49,7 +53,7 @@ class VacancyImporter
             foreach ($source->fetch() as $data) {
                 $result->fetched++;
                 $seenIds[] = $data->externalId;
-                $row = $this->evaluate($data, $now);
+                $row = $this->scorer->compute($data, now: $now);
 
                 if (! $row['passed']) {
                     $result->discarded++;
@@ -63,12 +67,12 @@ class VacancyImporter
                 }
 
                 if (! $dryRun) {
-                    $this->persist($sourceModel, $data, $row, $now) ? $result->created++ : $result->updated++;
+                    $this->persist($this->sourceFor($data, $source, $sourceModel), $data, $row, $now) ? $result->created++ : $result->updated++;
                 }
             }
 
             // Get on Board pide quitar las vacantes que ya no están publicadas.
-            if (! $dryRun && $result->fetched > 0) {
+            if (! $dryRun && $result->fetched > 0 && $source->tracksRemovals()) {
                 $result->removed = Vacancy::where('source_id', $sourceModel->id)
                     ->whereNull('removed_at')
                     ->whereNotIn('external_id', $seenIds)
@@ -99,48 +103,10 @@ class VacancyImporter
         return $result;
     }
 
-    /**
-     * Cálculo puro (sin base de datos): COP mensual, filtros, alertas y puntaje parcial.
-     */
+    /** Cálculo puro (sin base de datos), para --dry-run. */
     public function evaluate(VacancyData $v, ?CarbonImmutable $now = null): array
     {
-        $cop = $this->currency->rangeToCopMonthly($v->salaryMin, $v->salaryMax, $v->currency, $v->salaryPeriod, $v->jobType);
-
-        $filter = $this->filters->apply($cop, $v->workMode, $v->location);
-        $reasons = $filter->reasons;
-
-        if ($word = $this->seniorTitleWord($v->title)) {
-            $reasons['P1'] = "P1: el cargo dice \"{$word}\" (filtro de relevancia).";
-        }
-
-        $alerts = $this->alerts->detect($v, $cop, $v->salaryPeriodInferred, $now);
-
-        $score = $this->calculator->score(new ScoreInput(
-            salaryCopMonth: $cop,
-            workMode: $v->workMode,
-            benefits: $v->benefits,
-        ));
-
-        return [
-            'salary_cop_month' => $cop,
-            'passed' => $reasons === [],
-            'reasons' => $reasons,
-            'alerts' => $alerts,
-            'score' => $score,
-        ];
-    }
-
-    private function seniorTitleWord(string $title): ?string
-    {
-        $words = config('busquemos.preferences.relevance.exclude_title_words', []);
-        $t = mb_strtolower($title);
-        foreach ($words as $w) {
-            if (preg_match('/\b'.preg_quote(mb_strtolower($w), '/').'\b\.?/u', $t)) {
-                return $w;
-            }
-        }
-
-        return null;
+        return $this->scorer->compute($v, now: $now);
     }
 
     /** @return bool true si la vacante es nueva */
@@ -176,6 +142,7 @@ class VacancyImporter
                 'benefits' => $v->benefits,
                 'tags' => $v->tags,
                 'partial' => $v->partial,
+                'salary_period_inferred' => $v->salaryPeriodInferred,
                 'passed_filters' => $row['passed'],
                 'discard_reason' => $row['passed'] ? null : implode(' ', $row['reasons']),
                 'alerts' => $row['alerts'],
@@ -192,59 +159,14 @@ class VacancyImporter
                 ['external_id' => $v->externalId, 'url' => $v->url],
             );
 
-            $this->saveCodeEvaluation($vacancy, $row, $hash);
+            // Si llegó por otra fuente, se agrupa con la original (no se muestra dos veces).
+            $this->dedup->link($vacancy);
+
+            // Puntaje con las notas vigentes (código, IA o manual).
+            $this->scorer->rescore($vacancy);
 
             return $isNew;
         });
-    }
-
-    /**
-     * Guarda la evaluación del código (A, E, F). Si ya hay una evaluación de IA o manual
-     * para la vacante, solo se actualizan A, E y F y se recalcula el total con sus notas.
-     */
-    private function saveCodeEvaluation(Vacancy $vacancy, array $row, ?string $hash): void
-    {
-        $current = $vacancy->evaluation()->first();
-
-        $score = $current && $current->provider !== 'code'
-            ? $this->calculator->score(new ScoreInput(
-                salaryCopMonth: $row['salary_cop_month'],
-                workMode: $vacancy->work_mode,
-                gradeRole: $current->grade_role,
-                gradeLevel: $current->grade_level,
-                gradeGrowth: $current->grade_growth,
-                benefits: $current->benefits ?? $vacancy->benefits ?? [],
-            ))
-            : $row['score'];
-
-        $attrs = [
-            'points_a' => $score['points']['A'],
-            'points_b' => $score['points']['B'],
-            'points_c' => $score['points']['C'],
-            'points_d' => $score['points']['D'],
-            'points_e' => $score['points']['E'],
-            'points_f' => $score['points']['F'],
-            'total' => $score['total'],
-            'max_possible' => $score['max_possible'],
-            'complete' => $score['complete'],
-            'salary_assumed' => $score['salary_assumed'],
-            'decision' => $score['decision'],
-            'alerts' => $row['alerts'],
-        ];
-
-        if ($current) {
-            $current->update($attrs);
-
-            return;
-        }
-
-        VacancyEvaluation::create($attrs + [
-            'vacancy_id' => $vacancy->id,
-            'provider' => 'code',
-            'description_hash' => $hash,
-            'benefits' => $vacancy->benefits,
-            'is_current' => true,
-        ]);
     }
 
     private function sourceModel(JobSource $source): Source
@@ -252,6 +174,23 @@ class VacancyImporter
         return Source::firstOrCreate(
             ['key' => $source->key()],
             ['name' => $source->label(), 'method' => $source->method(), 'group' => SourceRegistry::GROUPS[$source->key()] ?? null],
+        );
+    }
+
+    /** Una misma ejecución (p. ej. el correo) puede traer vacantes de varias plataformas. */
+    private function sourceFor(VacancyData $data, JobSource $source, Source $default): Source
+    {
+        if ($data->source === $source->key()) {
+            return $default;
+        }
+
+        return $this->sourceCache[$data->source] ??= Source::firstOrCreate(
+            ['key' => $data->source],
+            [
+                'name' => SourceRegistry::LABELS[$data->source] ?? $data->source,
+                'method' => $data->sourceMethod,
+                'group' => SourceRegistry::GROUPS[$data->source] ?? $data->source,
+            ],
         );
     }
 }

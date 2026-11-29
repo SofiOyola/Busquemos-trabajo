@@ -1,5 +1,5 @@
 import BtLayout from '@/components/bt/bt-layout';
-import { Head } from '@inertiajs/react';
+import { Head, Link, useForm } from '@inertiajs/react';
 
 type Vacancy = {
     id: number;
@@ -40,6 +40,7 @@ const agentText = {
 };
 
 export default function Dashboard({ cards, top, agent, totals, alertLabels }: Props) {
+    const search = useForm({});
     const updated = agent.last_run_at
         ? new Intl.DateTimeFormat('es-CO', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'America/Bogota' }).format(
               new Date(agent.last_run_at),
@@ -75,10 +76,10 @@ export default function Dashboard({ cards, top, agent, totals, alertLabels }: Pr
                 <button
                     type="button"
                     className="bt-btn self-start sm:self-auto"
-                    title="En la semana 2 este botón lanzará la búsqueda. Por ahora: php artisan jobs:import"
-                    disabled
+                    onClick={() => search.post(route('search.now'), { preserveScroll: true })}
+                    disabled={search.processing || agent.status === 'running'}
                 >
-                    ↻ Buscar ahora
+                    <span className={`inline-block ${search.processing || agent.status === 'running' ? 'animate-spin' : ''}`}>↻</span> Buscar ahora
                 </button>
             </section>
 
@@ -106,7 +107,9 @@ export default function Dashboard({ cards, top, agent, totals, alertLabels }: Pr
                         <header className="mb-3 flex items-start justify-between gap-2">
                             <div>
                                 <h2 className="bt-title text-xl font-extrabold text-[var(--color-wine-900)] dark:text-[var(--color-blush-100)]">
-                                    {card.label}
+                                    <Link href={`/vacantes?fuente=${card.key}`} className="hover:underline">
+                                        {card.label}
+                                    </Link>
                                 </h2>
                                 <p className="bt-kicker">{card.via}</p>
                             </div>
@@ -122,10 +125,10 @@ export default function Dashboard({ cards, top, agent, totals, alertLabels }: Pr
                                             key={v.id}
                                             className="flex items-baseline justify-between gap-2 border-t border-dashed border-[var(--ink)]/25 pt-2 text-sm"
                                         >
-                                            <a href={v.url} target="_blank" rel="noreferrer" className="truncate hover:underline">
+                                            <Link href={`/vacantes/${v.id}`} className="truncate hover:underline">
                                                 {v.title}
                                                 <span className="text-[var(--color-ash-500)]"> · {v.company ?? '—'}</span>
-                                            </a>
+                                            </Link>
                                             <span className="font-mono text-xs font-bold">{v.score?.toFixed(0)}</span>
                                         </li>
                                     ))}
@@ -134,7 +137,7 @@ export default function Dashboard({ cards, top, agent, totals, alertLabels }: Pr
                                 <p className="text-sm text-[var(--color-ash-500)]">Sin vacantes que pasen los filtros.</p>
                             )
                         ) : (
-                            <p className="text-sm text-[var(--color-ash-500)]">Se conecta en la semana 2 (alertas por correo).</p>
+                            <p className="text-sm text-[var(--color-ash-500)]">Sin conectar. Configura el correo de alertas (ver docs/correo.md).</p>
                         )}
                     </article>
                 ))}
@@ -147,13 +150,11 @@ export default function Dashboard({ cards, top, agent, totals, alertLabels }: Pr
                         <h2 id="top5" className="bt-title text-3xl font-extrabold text-[var(--color-wine-900)] dark:text-[var(--color-blush-100)]">
                             Las 5 mejores
                         </h2>
-                        <span className="bt-kicker">{totals.discarded} descartadas</span>
+                        <Link href="/vacantes" className="bt-kicker hover:underline">
+                            Ver todas · {totals.discarded} descartadas
+                        </Link>
                     </div>
-                    {top.length === 0 && (
-                        <div className="bt-glass p-6 text-sm">
-                            Todavía no hay vacantes. Ejecuta <code className="font-mono">php artisan jobs:import</code>.
-                        </div>
-                    )}
+                    {top.length === 0 && <div className="bt-glass p-6 text-sm">Todavía no hay vacantes. Pulsa “Buscar ahora”.</div>}
                     <ol className="space-y-4">
                         {top.map((v, i) => (
                             <li
@@ -174,7 +175,11 @@ export default function Dashboard({ cards, top, agent, totals, alertLabels }: Pr
                                 </div>
                                 <div className="min-w-0 flex-1">
                                     <p className="bt-kicker">{v.source}</p>
-                                    <h3 className="text-lg leading-tight font-semibold">{v.title}</h3>
+                                    <h3 className="text-lg leading-tight font-semibold">
+                                        <Link href={`/vacantes/${v.id}`} className="hover:underline">
+                                            {v.title}
+                                        </Link>
+                                    </h3>
                                     <p className="text-sm text-[var(--color-ash-700)] dark:text-[var(--color-ash-300)]">
                                         {v.company ?? 'Empresa no informada'} · {mode(v.work_mode)} · {cop(v.salary_cop_month)}
                                     </p>
@@ -195,7 +200,7 @@ export default function Dashboard({ cards, top, agent, totals, alertLabels }: Pr
                                     className="bt-btn w-full justify-center self-center whitespace-nowrap sm:w-auto"
                                     aria-label={`Abrir ${v.title} en ${v.source}`}
                                 >
-                                    Abrir ↗
+                                    Abrir y postularme ↗
                                 </a>
                             </li>
                         ))}

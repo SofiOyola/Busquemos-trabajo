@@ -36,6 +36,34 @@ return [
         ],
     ],
 
+    // IA intercambiable: claude | openai. Se usa un modelo pequeño y barato (plan, sección 4.6).
+    'ai' => [
+        'provider' => env('AI_PROVIDER', 'claude'),
+        'claude' => [
+            'api_key' => env('ANTHROPIC_API_KEY', ''),
+            'model' => env('CLAUDE_MODEL', 'claude-haiku-5-5'),
+            'effort' => env('CLAUDE_EFFORT', 'low'),
+        ],
+        'openai' => [
+            'model' => env('OPENAI_MODEL', 'gpt-4o-mini'),
+            'api_key' => env('OPENAI_API_KEY', ''),
+        ],
+        // Máximo de vacantes evaluadas por ejecución, para controlar el gasto.
+        'max_per_run' => (int) env('AI_MAX_PER_RUN', 60),
+    ],
+
+    // Vía B: alertas por correo (IMAP). Gmail: imap.gmail.com, contraseña de aplicación y la etiqueta como carpeta.
+    'email' => [
+        'enabled' => env('IMAP_USERNAME', '') !== '',
+        'host' => env('IMAP_HOST', 'imap.gmail.com'),
+        'port' => env('IMAP_PORT', 993),
+        'encryption' => env('IMAP_ENCRYPTION', 'ssl'),
+        'username' => env('IMAP_USERNAME', ''),
+        'password' => env('IMAP_PASSWORD', ''),
+        'folder' => env('IMAP_FOLDER', 'alertas-empleo'),
+        'since_days' => (int) env('IMAP_SINCE_DAYS', 3),
+    ],
+
     'http' => [
         'timeout' => 30,
         'user_agent' => 'BusquemosTrabajo/0.1 (proyecto personal de portafolio)',

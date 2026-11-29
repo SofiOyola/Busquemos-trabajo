@@ -24,4 +24,19 @@ Las vacantes cuyo título dice *senior, lead, staff, principal, manager…* se d
 Como dice el plan (4.4). Si pasa seguido, se puede convertir en un filtro F3.
 
 ### 8. Beneficios por palabras clave mientras llega la IA
-`BenefitDetector` busca frases como "seguro médico", "horario flexible" o "paid time off", y los *perks* de Get on Board. En la semana 2 la IA hará esta extracción y esto queda como respaldo.
+`BenefitDetector` busca frases como "seguro médico", "horario flexible" o "paid time off", y los *perks* de Get on Board. La IA también extrae beneficios; se usa la unión de ambos, y esto queda como respaldo cuando no hay IA.
+
+### 9. La IA califica, el código suma
+La IA solo devuelve notas 0–4 para B, C y D con la frase de la vacante que las justifica, en un JSON validado con esquema. Si el JSON no cumple, se descarta y la vacante sigue con el puntaje parcial. La IA solo completa salario, modalidad o país cuando la fuente no los traía, y nunca inventa: si no está en el texto, devuelve `null`.
+
+### 10. Corrección manual gana
+Si corrijo B, C o D a mano, la evaluación queda como `manual` y `jobs:evaluate` ya no la toca (salvo con `--force`).
+
+### 11. Duplicados: la primera fuente es la original
+La vacante que llega después apunta a la original (`duplicate_of_id`) y sus enlaces se suman a `vacancy_links`. Si la original no tenía descripción, toma la del duplicado.
+
+### 12. Correo por IMAP con contraseña de aplicación
+Ver [correo.md](correo.md). Solo se guarda el ID del correo, nunca el cuerpo.
+
+### 13. Registro público cerrado
+La app es personal: las cuentas se crean con `php artisan app:crear-usuaria`.

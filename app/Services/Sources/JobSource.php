@@ -19,6 +19,12 @@ interface JobSource
     /** api | rss | email | manual | extension */
     public function method(): string;
 
+    /**
+     * true si cada ejecución trae TODAS las vacantes publicadas, de modo que las que faltan
+     * se pueden marcar como retiradas (APIs). Los correos no cumplen esto.
+     */
+    public function tracksRemovals(): bool;
+
     /** @return iterable<VacancyData> */
     public function fetch(): iterable;
 }

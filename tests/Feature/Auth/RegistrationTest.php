@@ -2,30 +2,28 @@
 
 namespace Tests\Feature\Auth;
 
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
+/** La app es privada: no hay registro público. */
 class RegistrationTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_registration_screen_can_be_rendered()
+    public function test_no_hay_registro_publico(): void
     {
-        $response = $this->get('/register');
-
-        $response->assertStatus(200);
+        $this->get('/register')->assertNotFound();
+        $this->post('/register', ['name' => 'X', 'email' => 'x@example.test', 'password' => 'password', 'password_confirmation' => 'password'])->assertNotFound();
+        $this->assertSame(0, User::count());
     }
 
-    public function test_new_users_can_register()
+    public function test_la_cuenta_se_crea_por_consola(): void
     {
-        $response = $this->post('/register', [
-            'name' => 'Test User',
-            'email' => 'test@example.com',
-            'password' => 'password',
-            'password_confirmation' => 'password',
-        ]);
+        $this->artisan('app:crear-usuaria', ['email' => 'demo@example.test', '--name' => 'Demo'])
+            ->expectsQuestion('Contraseña (mínimo 12 caracteres)', 'una-clave-larga-123')
+            ->assertSuccessful();
 
-        $this->assertAuthenticated();
-        $response->assertRedirect(route('dashboard', absolute: false));
+        $this->assertSame('Demo', User::where('email', 'demo@example.test')->value('name'));
     }
 }

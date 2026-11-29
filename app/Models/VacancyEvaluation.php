@@ -22,6 +22,8 @@ class VacancyEvaluation extends Model
             'points_a' => 'float', 'points_b' => 'float', 'points_c' => 'float',
             'points_d' => 'float', 'points_e' => 'float', 'points_f' => 'float',
             'total' => 'float', 'max_possible' => 'float',
+            'grade_role' => 'integer', 'grade_level' => 'integer', 'grade_growth' => 'integer',
+            'years_experience_required' => 'integer',
         ];
     }
 

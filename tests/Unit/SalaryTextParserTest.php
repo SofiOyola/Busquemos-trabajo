@@ -20,6 +20,8 @@ class SalaryTextParserTest extends TestCase
             'separador de miles' => ['USD 57,000 per year', 57000, null, 'USD', 'year', false],
             'pesos mensuales' => ['COP 3.500.000 mensual', 3500000, null, 'COP', 'month', false],
             'sin periodo y monto bajo' => ['$900', 900, null, 'USD', null, false],
+            'pesos con decimales (Computrabajo)' => ['$ 3.200.000,00 (Mensual)', 3200000, null, 'USD', 'month', false],
+            'decimales en ingles' => ['USD 1,250.50 per month', 1250.5, null, 'USD', 'month', false],
         ];
     }
 
