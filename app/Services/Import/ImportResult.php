@@ -16,6 +16,9 @@ final class ImportResult
 
     public ?string $error = null;
 
+    /** Motivo si la fuente no se consultó (p. ej. límite diario de Remotive). */
+    public ?string $skipped = null;
+
     /** @var array<string, int> motivo => cantidad */
     public array $discardReasons = [];
 

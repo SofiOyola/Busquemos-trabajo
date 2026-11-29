@@ -33,11 +33,18 @@ class VacancyImporter
         return new self(VacancyScorer::fromConfig(), new Deduplicator);
     }
 
-    public function import(JobSource $source, bool $dryRun = false, ?callable $onItem = null): ImportResult
+    public function import(JobSource $source, bool $dryRun = false, ?callable $onItem = null, bool $force = false): ImportResult
     {
         $result = new ImportResult;
         $sourceModel = $this->sourceModel($source);
         $now = CarbonImmutable::now();
+
+        $minHours = method_exists($source, 'minHoursBetweenRuns') ? $source->minHoursBetweenRuns() : 0;
+        if (! $force && $minHours > 0 && $sourceModel->last_success_at?->gt($now->subHours($minHours))) {
+            $result->skipped = "Se consultó hace menos de {$minHours} h (límite de la API).";
+
+            return $result;
+        }
 
         $run = $dryRun ? null : AgentRun::create(['source_id' => $sourceModel->id, 'started_at' => $now, 'status' => 'running']);
         $seenIds = [];

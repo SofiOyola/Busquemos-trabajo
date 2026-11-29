@@ -19,6 +19,12 @@ abstract class HttpSource implements JobSource
         return true;
     }
 
+    /** Horas mínimas entre consultas, para respetar los límites de cada API. */
+    public function minHoursBetweenRuns(): int
+    {
+        return 0;
+    }
+
     protected function http(): PendingRequest
     {
         return Http::timeout(config('busquemos.http.timeout', 30))

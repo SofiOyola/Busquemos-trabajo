@@ -13,6 +13,7 @@ class ImportJobs extends Command
     protected $signature = 'jobs:import
         {--source=* : Solo estas fuentes (getonbrd, remotive, himalayas)}
         {--dry-run : Consulta y calcula, pero no guarda nada}
+        {--force : Consultar aunque no haya pasado el tiempo mínimo entre consultas}
         {--show=10 : Cuántas vacantes mostrar al final, ordenadas por puntaje}';
 
     protected $description = 'Trae vacantes de las APIs públicas, aplica los filtros F1/F2 y calcula los criterios A, E y F';
@@ -36,7 +37,13 @@ class ImportJobs extends Command
                 if ($row['passed']) {
                     $rows[] = [$row['score']['total'], $row['score']['max_possible'], $source->label(), $v, $row];
                 }
-            });
+            }, (bool) $this->option('force'));
+
+            if ($result->skipped) {
+                $this->line("  Omitida: {$result->skipped}");
+
+                continue;
+            }
 
             $this->line(sprintf(
                 '  %d traídas · %d nuevas · %d actualizadas · %d descartadas%s',
