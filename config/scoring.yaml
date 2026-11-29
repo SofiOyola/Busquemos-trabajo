@@ -1,0 +1,45 @@
+# Metodología de puntuación (metodologia_puntuacion_ofertas.md).
+# El código suma; la IA solo califica B, C y D (0 a 4) con evidencia.
+filters:
+  F1_min_salary_cop_month: 3000000      # se descarta si paga menos
+  F2_hybrid_allowed_cities: ["Bucaramanga"]
+  F2_onsite_allowed: false
+
+salary:
+  minimum_cop_month: 3000000
+  ideal_cop_month: 4000000
+  missing_salary_assumes_minimum: true  # sin salario: se puntúa con el mínimo y alerta "preguntar salario"
+  hours_per_month:                      # para pagos por hora
+    full_time: 160
+    part_time: 80
+  default_usd_cop_rate: 4000            # se reemplaza por la tasa del día (USD_COP_RATE en .env)
+
+weights:
+  A_salary: 35
+  B_role: 20
+  C_level: 15
+  D_growth: 15
+  E_benefits: 10
+  F_work_mode: 5
+
+benefits_points:                        # tope total = peso E
+  salud: 4
+  vacaciones: 2
+  horario_flexible: 2
+  auxilio_internet: 2
+
+work_mode_points:
+  remote: 5
+  hybrid_bucaramanga: 3
+
+decisions:                              # de mayor a menor
+  - { min: 80, key: apply_now, label: "Postularse ya (prioridad)" }
+  - { min: 65, key: apply, label: "Postularse" }
+  - { min: 50, key: maybe, label: "Solo si hay pocas opciones" }
+  - { min: 0, key: skip, label: "No vale la pena" }
+
+tie_break_margin: 5                     # < 5 puntos de diferencia: gana la mejor nota en D
+
+alerts:
+  max_age_days: 21
+  max_years_experience_for_junior: 2

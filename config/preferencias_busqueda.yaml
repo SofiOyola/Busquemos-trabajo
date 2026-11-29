@@ -1,0 +1,61 @@
+# Preferencias de búsqueda de Sofía (fuente: preferencias_laborales_sofia.md, 27-nov-2026)
+# Si cambian las preferencias, se cambian aquí y en ningún otro lugar.
+target:
+  seniority: ["practicante", "trainee", "junior", "sin experiencia"]
+  preferred_roles: ["backend"]          # suma puntos, no es obligatorio
+  open_to_other_roles: true             # QA, datos, soporte, full stack, etc.
+  strong_stack: ["SQL", "Laravel", "PHP", "React"]
+  english_level: "B2.2"
+
+employment:
+  work_mode:
+    remote: true                        # 100 % remoto, cualquier país
+    hybrid_only_in: ["Bucaramanga"]     # híbrido solo aquí
+    onsite: false
+  home_country: "Colombia"              # para detectar "remoto solo en X país"
+  countries: "any"
+  schedule: "any"
+  job_type: ["full_time", "part_time"]
+  contract: "any"
+  salary:
+    minimum_cop_month: 3000000
+    ideal_cop_month: 4000000
+    accept_usd: true
+  available_from: "inmediato"
+
+nice_to_have: ["salud", "vacaciones", "horario_flexible", "auxilio_internet"]
+
+sources:
+  api: [getonbrd, remotive, himalayas]
+  email_alerts: [linkedin, computrabajo, elempleo, torre, getonbrd]
+
+# Filtro de relevancia (no es de la metodología): evita gastar IA en cargos claramente senior.
+# Lo descartado aquí va a "Descartadas" con el motivo "P1", así que se puede revisar.
+relevance:
+  exclude_title_words: ["senior", "sr", "lead", "staff", "principal", "head", "director", "manager", "architect", "vp"]
+
+search:
+  frequency: "daily"
+  exclude_duplicates: true
+  max_age_days: 21
+  keywords:
+    es:
+      - desarrolladora backend junior
+      - desarrollador php junior
+      - laravel junior
+      - desarrollador web junior
+      - full stack junior
+      - react junior
+      - analista de datos junior
+      - qa junior
+      - soporte ti
+      - practicante desarrollo
+    en:
+      - junior backend developer
+      - junior php developer
+      - junior laravel developer
+      - junior full stack developer
+      - junior software engineer
+      - entry level developer
+      - junior qa
+      - junior data analyst

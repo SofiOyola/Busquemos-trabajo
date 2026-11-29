@@ -1,0 +1,66 @@
+{
+  "data": [
+    {
+      "id": "backend-developer-jr-ficticia-remote-0001",
+      "type": "job",
+      "attributes": {
+        "title": "Backend Developer Jr (PHP/Laravel)",
+        "description": "<ul><li>0 a 1 año de experiencia con <strong>PHP y Laravel</strong>.</li><li>Conocimientos de SQL (MySQL o PostgreSQL).</li><li>Se aceptan estudiantes de últimos semestres. Trabajarás con mentoría de desarrolladores senior en un producto real usado por miles de personas. Buscamos personas curiosas que quieran aprender y crecer con nosotros en un equipo distribuido por toda Latinoamérica.</li></ul>",
+        "functions": "<p>Desarrollar APIs REST con Laravel y mantener la base de datos.</p>",
+        "benefits": "<p>Horario flexible y seguro médico.</p>",
+        "desirable": "<p>React</p>",
+        "remote": true,
+        "remote_modality": "fully_remote",
+        "remote_zone": null,
+        "countries": ["Remoto"],
+        "perks": ["flexible_hours"],
+        "min_salary": 900,
+        "max_salary": 1200,
+        "published_at": 1795639175,
+        "modality": {"data": {"id": 1, "type": "modality"}},
+        "seniority": {"data": {"id": 2, "type": "seniority"}},
+        "company": {"data": {"id": "empresa-ficticia", "type": "company", "attributes": {"name": "Empresa Ficticia S.A.S."}}}
+      },
+      "links": {"public_url": "https://www.getonbrd.com/jobs/backend-developer-jr-ficticia-remote-0001"}
+    },
+    {
+      "id": "qa-analyst-ficticia-santiago-0002",
+      "type": "job",
+      "attributes": {
+        "title": "QA Analyst Junior",
+        "description": "<p>Pruebas manuales y automatizadas.</p>",
+        "functions": "", "benefits": "", "desirable": "",
+        "remote": false,
+        "remote_modality": "no_remote",
+        "countries": ["Chile"],
+        "perks": [],
+        "min_salary": 1500, "max_salary": 1800,
+        "published_at": 1795639175,
+        "modality": {"data": {"id": 1, "type": "modality"}},
+        "seniority": {"data": {"id": 2, "type": "seniority"}},
+        "company": {"data": {"id": "otra", "type": "company", "attributes": {"name": "Otra Empresa"}}}
+      },
+      "links": {"public_url": "https://www.getonbrd.com/jobs/qa-analyst-ficticia-santiago-0002"}
+    },
+    {
+      "id": "soporte-ti-ficticia-remote-local-0003",
+      "type": "job",
+      "attributes": {
+        "title": "Analista de Soporte TI",
+        "description": "<p>Soporte a usuarios.</p>",
+        "functions": "", "benefits": "", "desirable": "",
+        "remote": true,
+        "remote_modality": "remote_local",
+        "countries": ["Colombia"],
+        "perks": [],
+        "min_salary": 500, "max_salary": 600,
+        "published_at": 1795639175,
+        "modality": {"data": {"id": 2, "type": "modality"}},
+        "seniority": {"data": {"id": 1, "type": "seniority"}},
+        "company": {"data": {"id": "tercera", "type": "company", "attributes": {"name": "Tercera Ficticia"}}}
+      },
+      "links": {"public_url": "https://www.getonbrd.com/jobs/soporte-ti-ficticia-remote-local-0003"}
+    }
+  ],
+  "meta": {"page": 1, "per_page": 50, "total_pages": 1}
+}

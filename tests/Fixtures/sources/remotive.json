@@ -1,0 +1,46 @@
+{
+  "00-warning": "Ficticio para pruebas",
+  "0-legal-notice": "Ficticio para pruebas",
+  "job-count": 3,
+  "jobs": [
+    {
+      "id": 9000001,
+      "url": "https://remotive.com/remote-jobs/software-development/junior-full-stack-developer-9000001",
+      "title": "Junior Full-Stack Developer",
+      "company_name": "Demo Corp",
+      "category": "Software Development",
+      "tags": ["react", "php", "mysql"],
+      "job_type": "full_time",
+      "publication_date": "2026-11-25T11:26:35",
+      "candidate_required_location": "LATAM",
+      "salary": "$3.5k–$5k/month",
+      "description": "<p>Junior role, 1+ years of experience. Flexible hours. Health insurance.</p>"
+    },
+    {
+      "id": 9000002,
+      "url": "https://remotive.com/remote-jobs/software-development/senior-backend-engineer-9000002",
+      "title": "Senior Backend Engineer",
+      "company_name": "Demo Corp",
+      "category": "Software Development",
+      "tags": ["go"],
+      "job_type": "full_time",
+      "publication_date": "2026-11-20T10:00:00",
+      "candidate_required_location": "USA",
+      "salary": "$170k - $200k",
+      "description": "<p>5+ years of experience.</p>"
+    },
+    {
+      "id": 9000003,
+      "url": "https://remotive.com/remote-jobs/qa/qa-tester-9000003",
+      "title": "QA Tester",
+      "company_name": "Tests Inc",
+      "category": "QA",
+      "tags": ["qa"],
+      "job_type": "part_time",
+      "publication_date": "2026-11-24T10:00:00",
+      "candidate_required_location": "Worldwide",
+      "salary": "",
+      "description": "<p>Manual testing.</p>"
+    }
+  ]
+}
