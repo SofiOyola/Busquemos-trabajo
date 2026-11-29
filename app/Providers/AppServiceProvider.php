@@ -7,6 +7,8 @@ use App\Services\Ai\AiProvider;
 use App\Services\Ai\ClaudeProvider;
 use App\Services\Ai\OpenAiProvider;
 use App\Services\Ai\PromptBuilder;
+use App\Services\Email\ImapMailboxReader;
+use App\Services\Email\MailboxReader;
 use App\Services\Import\VacancyImporter;
 use App\Services\Scoring\AlertDetector;
 use App\Services\Scoring\CurrencyConverter;
@@ -27,6 +29,8 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(AlertDetector::class, fn () => AlertDetector::fromConfig());
         $this->app->bind(VacancyScorer::class, fn () => VacancyScorer::fromConfig());
         $this->app->bind(VacancyImporter::class, fn () => VacancyImporter::fromConfig());
+
+        $this->app->bind(MailboxReader::class, fn () => new ImapMailboxReader(config('busquemos.email')));
 
         // IA intercambiable: AI_PROVIDER=claude | openai
         $this->app->bind(AiProvider::class, function ($app) {

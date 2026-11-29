@@ -68,9 +68,25 @@ class SalaryTextParser
             return (float) str_replace(',', '.', $raw) * 1000;
         }
 
-        // "57,000" o "3.000.000": separadores de miles.
-        if (preg_match('/^\d{1,3}([.,]\d{3})+$/', $raw)) {
-            return (float) preg_replace('/[.,]/', '', $raw);
+        $hasDot = str_contains($raw, '.');
+        $hasComma = str_contains($raw, ',');
+
+        if ($hasDot && $hasComma) {
+            // "3.200.000,00" o "3,200,000.00": el último separador es el decimal.
+            $decimal = strrpos($raw, ',') > strrpos($raw, '.') ? ',' : '.';
+            $thousandsSep = $decimal === ',' ? '.' : ',';
+
+            return (float) str_replace([$thousandsSep, $decimal], ['', '.'], $raw);
+        }
+
+        $sep = $hasDot ? '.' : ($hasComma ? ',' : null);
+        if ($sep === null) {
+            return (float) $raw;
+        }
+
+        // "57,000" o "3.000.000": separadores de miles. "3,5" o "14.50": decimal.
+        if (substr_count($raw, $sep) > 1 || preg_match('/^\d{1,3}['.preg_quote($sep, '/').']\d{3}$/', $raw)) {
+            return (float) str_replace($sep, '', $raw);
         }
 
         return (float) str_replace(',', '.', $raw);

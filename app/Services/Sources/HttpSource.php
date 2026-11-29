@@ -14,6 +14,11 @@ abstract class HttpSource implements JobSource
         return 'api';
     }
 
+    public function tracksRemovals(): bool
+    {
+        return true;
+    }
+
     protected function http(): PendingRequest
     {
         return Http::timeout(config('busquemos.http.timeout', 30))

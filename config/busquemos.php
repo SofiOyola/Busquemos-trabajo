@@ -52,6 +52,18 @@ return [
         'max_per_run' => (int) env('AI_MAX_PER_RUN', 60),
     ],
 
+    // Vía B: alertas por correo (IMAP). Gmail: imap.gmail.com, contraseña de aplicación y la etiqueta como carpeta.
+    'email' => [
+        'enabled' => env('IMAP_USERNAME', '') !== '',
+        'host' => env('IMAP_HOST', 'imap.gmail.com'),
+        'port' => env('IMAP_PORT', 993),
+        'encryption' => env('IMAP_ENCRYPTION', 'ssl'),
+        'username' => env('IMAP_USERNAME', ''),
+        'password' => env('IMAP_PASSWORD', ''),
+        'folder' => env('IMAP_FOLDER', 'alertas-empleo'),
+        'since_days' => (int) env('IMAP_SINCE_DAYS', 3),
+    ],
+
     'http' => [
         'timeout' => 30,
         'user_agent' => 'BusquemosTrabajo/0.1 (proyecto personal de portafolio)',

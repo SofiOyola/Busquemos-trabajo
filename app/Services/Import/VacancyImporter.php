@@ -20,6 +20,9 @@ use Throwable;
  */
 class VacancyImporter
 {
+    /** @var array<string, Source> */
+    private array $sourceCache = [];
+
     public function __construct(
         private readonly VacancyScorer $scorer,
         private readonly Deduplicator $dedup,
@@ -57,12 +60,12 @@ class VacancyImporter
                 }
 
                 if (! $dryRun) {
-                    $this->persist($sourceModel, $data, $row, $now) ? $result->created++ : $result->updated++;
+                    $this->persist($this->sourceFor($data, $source, $sourceModel), $data, $row, $now) ? $result->created++ : $result->updated++;
                 }
             }
 
             // Get on Board pide quitar las vacantes que ya no están publicadas.
-            if (! $dryRun && $result->fetched > 0) {
+            if (! $dryRun && $result->fetched > 0 && $source->tracksRemovals()) {
                 $result->removed = Vacancy::where('source_id', $sourceModel->id)
                     ->whereNull('removed_at')
                     ->whereNotIn('external_id', $seenIds)
@@ -164,6 +167,23 @@ class VacancyImporter
         return Source::firstOrCreate(
             ['key' => $source->key()],
             ['name' => $source->label(), 'method' => $source->method(), 'group' => SourceRegistry::GROUPS[$source->key()] ?? null],
+        );
+    }
+
+    /** Una misma ejecución (p. ej. el correo) puede traer vacantes de varias plataformas. */
+    private function sourceFor(VacancyData $data, JobSource $source, Source $default): Source
+    {
+        if ($data->source === $source->key()) {
+            return $default;
+        }
+
+        return $this->sourceCache[$data->source] ??= Source::firstOrCreate(
+            ['key' => $data->source],
+            [
+                'name' => SourceRegistry::LABELS[$data->source] ?? $data->source,
+                'method' => $data->sourceMethod,
+                'group' => SourceRegistry::GROUPS[$data->source] ?? $data->source,
+            ],
         );
     }
 }
